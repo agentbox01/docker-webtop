@@ -7,7 +7,10 @@ LABEL build_version="Linuxserver.io version:- ${VERSION} Build-date:- ${BUILD_DA
 LABEL maintainer="thelamer"
 
 # title
-ENV TITLE="Ubuntu XFCE"
+ENV TITLE="Ubuntu XFCE" \
+    LANG=zh_CN.UTF-8 \
+    LANGUAGE=zh_CN:zh \
+    LC_ALL=zh_CN.UTF-8
 
 RUN \
   echo "**** add icon ****" && \
@@ -15,14 +18,17 @@ RUN \
     /usr/share/selkies/www/icon.png \
     https://raw.githubusercontent.com/linuxserver/docker-templates/master/linuxserver.io/img/webtop-logo.png && \
   echo "**** install packages ****" && \
-  add-apt-repository ppa:xtradeb/apps && \
+  curl -o \
+    /tmp/google-chrome.deb -L \
+    https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb && \
   apt-get update && \
   DEBIAN_FRONTEND=noninteractive \
   apt-get install --no-install-recommends -y \
+    /tmp/google-chrome.deb \
     7zip \
     atril \
-    chromium \
     gvfs \
+    language-pack-zh-hans \
     mousepad \
     pavucontrol \
     ristretto \
@@ -41,17 +47,14 @@ RUN \
     zip && \
   echo "**** xfce tweaks ****" && \
   sed -i \
-    's#^Exec=.*#Exec=/usr/local/bin/wrapped-chromium#g' \
-    /usr/share/applications/chromium.desktop && \
+    's#^Exec=.*#Exec=/usr/local/bin/wrapped-chrome %U#g' \
+    /usr/share/applications/google-chrome.desktop && \
   mv \
     /usr/bin/exo-open \
     /usr/bin/exo-open-real && \
   mv \
     /usr/bin/thunar \
     /usr/bin/thunar-real && \
-  mv \
-    /usr/bin/chromium \
-    /usr/bin/chromium-browser && \
   rm -f \
     /etc/xdg/autostart/xscreensaver.desktop \
     /usr/share/dbus-1/services/org.knopwob.dunst.service && \
@@ -69,4 +72,4 @@ COPY /root /
 
 # ports and volumes
 EXPOSE 3000
-VOLUME /config
+# VOLUME /config

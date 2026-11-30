@@ -1,0 +1,20 @@
+#! /bin/bash
+
+BIN=/usr/bin/google-chrome-stable
+
+# Cleanup
+if ! pgrep -u "$(id -u)" -f '[/](google-chrome|chrome)([[:space:]]|$)' > /dev/null; then
+  rm -f "$HOME"/.config/google-chrome/Singleton*
+fi
+
+# Wayland check
+if [ "${PIXELFLUX_WAYLAND,,}" == "true" ]; then
+  WAYLAND="--ozone-platform=wayland"
+fi
+
+# Run normally on privileged containers or modified unprivileged containers
+if grep -q 'Seccomp:.0' /proc/1/status; then
+  "${BIN}" --no-first-run --password-store=basic ${WAYLAND} "$@"
+else
+  "${BIN}" --no-first-run --password-store=basic ${WAYLAND} --no-sandbox --test-type "$@"
+fi
