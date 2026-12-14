@@ -1,0 +1,45 @@
+#!/usr/bin/with-contenv bash
+# shellcheck shell=bash
+
+set -u
+
+required_devices=(
+    /dev/dri
+    /dev/rga
+    /dev/mpp_service
+    /dev/dma_heap
+)
+required_files=(
+    /lsiopy/lib/python3.14/site-packages/pixelflux.cpython-314-aarch64-linux-gnu.so
+    /opt/ffmpeg-lib/librockchip_mpp.so.0
+    /opt/ffmpeg-lib/librga.so.2.1.0
+    /opt/pixelflux-compat/sitecustomize.py
+    /opt/webtop-rk3588/libpixelflux-rga-bridge.so
+)
+
+for path in "${required_devices[@]}" "${required_files[@]}"; do
+    if [[ ! -e "${path}" ]]; then
+        echo "[rk3588-hwaccel] hardware runtime unavailable: ${path}"
+        exit 0
+    fi
+done
+
+render_node="${DRI_NODE:-/dev/dri/renderD129}"
+if [[ ! -e "${render_node}" ]]; then
+    render_node=$(find /dev/dri -maxdepth 1 -name 'renderD*' -type c -print -quit 2>/dev/null || true)
+fi
+if [[ -z "${render_node}" ]]; then
+    echo "[rk3588-hwaccel] hardware runtime unavailable: no DRM render node"
+    exit 0
+fi
+
+env_dir=/run/s6/container_environment
+mkdir -p "${env_dir}"
+printf '%s' "${render_node}" > "${env_dir}/DRI_NODE"
+printf '%s' "${render_node}" > "${env_dir}/DRINODE"
+printf '%s' 'true' > "${env_dir}/PIXELFLUX_WAYLAND"
+printf '%s' '1' > "${env_dir}/PIXELFLUX_MPP"
+printf '%s' '1' > "${env_dir}/PIXELFLUX_MPP_AFBC"
+printf '%s' 'afbc-16x16-sparse' > "${env_dir}/PIXELFLUX_GBM_MODIFIER"
+printf '%s' '/opt/webtop-rk3588/libpixelflux-rga-bridge.so' > "${env_dir}/PIXELFLUX_RGA_BRIDGE"
+echo "[rk3588-hwaccel] enabled MPP/RGA/DRM acceleration on ${render_node}"
