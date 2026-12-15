@@ -2,6 +2,9 @@
 
 # project information
 project_name: webtop
+changelogs:
+  - {date: "15.12.26:", desc: "Fix RK3588 Wayland startup and text input routing."}
+  - {date: "14.12.26:", desc: "Bundle the ARM64 libsodium runtime required by the RK3588 FFmpeg libraries."}
 full_custom_readme: |
   {% raw -%}
   Up to date documentation is available [here](https://github.com/linuxserver/docker-webtop/blob/master/README.md).

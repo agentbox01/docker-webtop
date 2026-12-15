@@ -3,12 +3,10 @@ FROM registry-hx.airacloud.net/aira/linuxserver/webtop:ubuntu-xfce-4076af8
 # RK3588
 ENV LD_LIBRARY_PATH=/opt/compat-lib:/opt/ffmpeg-lib:/usr/lib/aarch64-linux-gnu \
     PYTHONPATH=/opt/pixelflux-compat \
-    SELKIES_APP_WAYLAND_DISPLAY=wayland-1 \
     SELKIES_ENCODER=h264enc \
     SELKIES_FRAMERATE=30 \
     SELKIES_MODE=websockets \
     SELKIES_VIDEO_STREAMING_MODE=false \
-    SELKIES_WAYLAND_SOCKET_INDEX=2 \
     SHELL=/bin/bash \
     TITLE=Selkies
 COPY /arm64-root /
