@@ -1,13 +1,9 @@
 #!/bin/bash
 
-# Default settings. Initialize the user's XFCE configuration once.
+# Default settings
 if [ ! -d "${HOME}"/.config/xfce4/xfconf/xfce-perchannel-xml ]; then
-  mkdir -p \
-    "${HOME}"/.config/xfce4/panel \
-    "${HOME}"/.config/xfce4/xfconf/xfce-perchannel-xml
-  cp /defaults/xfce/*.xml \
-    "${HOME}"/.config/xfce4/xfconf/xfce-perchannel-xml/
-  cp -a /defaults/xfce/panel/. "${HOME}"/.config/xfce4/panel/
+  mkdir -p "${HOME}"/.config/xfce4/xfconf/xfce-perchannel-xml
+  cp /defaults/xfce/* "${HOME}"/.config/xfce4/xfconf/xfce-perchannel-xml/
 fi
 
 # Start DE
